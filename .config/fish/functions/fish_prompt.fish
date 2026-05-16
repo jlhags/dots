@@ -1,0 +1,1 @@
+/home/jhagofsk/.local/share/omf/themes/bobthefish/fish_prompt.fish

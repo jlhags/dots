@@ -1,7 +1,9 @@
 vim.opt.expandtab = true
-vim.opt.tabstop = 2
-vim.opt.softtabstop = 2
-vim.opt.shiftwidth = 2
+vim.opt.tabstop = 4
+vim.opt.softtabstop = 4
+vim.opt.shiftwidth = 4
+
+vim.opt.splitright = true
 
 vim.g.mapleader = " "
 vim.g.background = "dark"
@@ -49,3 +51,9 @@ vim.diagnostic.config({
 		},
 	},
 })
+
+if vim.g.is_vscode then
+	vim.opt.statusline = ""
+	vim.opt.laststatus = 0
+	vim.opt.winbar = ""
+end

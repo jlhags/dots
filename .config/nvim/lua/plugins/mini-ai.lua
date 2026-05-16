@@ -1,6 +1,7 @@
 return {
 	"echasnovski/mini.ai",
 	version = false,
+	lazy = false,
 	opts = function()
 		local ai = require("mini.ai")
 		local f = function(args)

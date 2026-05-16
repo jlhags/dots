@@ -14,15 +14,29 @@ keybinds clear-defaults=true {
             }
             SwitchToMode "normal"
         }
-        bind "Alt o" {
-            Run "ollama" "run" "codegemma:latest" {
+        bind "Alt m" {
+            Run "lazymake" {
                 floating true
                 close_on_exit true
             }
             SwitchToMode "normal"
         }
-        bind "Alt i" {
-            Run "gemini" {
+        bind "Alt o" {
+            Run "opencode" {
+                floating true
+                close_on_exit true
+            }
+            SwitchToMode "normal"
+        }
+        bind "Alt c" {
+            Run "claude" {
+                floating true
+                close_on_exit true
+            }
+            SwitchToMode "normal"
+        }
+        bind "Alt a" {
+            Run "awstui" {
                 floating true
                 close_on_exit true
             }
@@ -30,7 +44,7 @@ keybinds clear-defaults=true {
         }
         bind "Ctrl m" { SwitchToMode "move"; }
         bind "Alt p" {
-            Run "atac" {
+            Run "gh" "dash" {
                 floating true
                 close_on_exit true
             }
@@ -179,7 +193,7 @@ keybinds clear-defaults=true {
         bind "Alt f" { ToggleFloatingPanes; }
         bind "Ctrl g" { SwitchToMode "locked"; }
         bind "Ctrl h" {
-            MessagePlugin "file:/home/jhagofsk/.config/zellij/plugins/vim-zellij-navigator.wasm" {
+            MessagePlugin "file:/Users/jhagofsky/.config/zellij/plugins/vim-zellij-navigator.wasm" {
                 name "move_focus_or_tab"
                 payload "left"
                 floating false
@@ -189,7 +203,7 @@ keybinds clear-defaults=true {
         }
         bind "Alt h" { MoveFocusOrTab "left"; }
         bind "Ctrl j" {
-            MessagePlugin "file:/home/jhagofsk/.config/zellij/plugins/vim-zellij-navigator.wasm" {
+            MessagePlugin "file:/Users/jhagofsky/.config/zellij/plugins/vim-zellij-navigator.wasm" {
                 name "move_focus"
                 payload "down"
                 floating false
@@ -199,7 +213,7 @@ keybinds clear-defaults=true {
         }
         bind "Alt j" { MoveFocus "down"; }
         bind "Ctrl k" {
-            MessagePlugin "file:/home/jhagofsk/.config/zellij/plugins/vim-zellij-navigator.wasm" {
+            MessagePlugin "file:/Users/jhagofsky/.config/zellij/plugins/vim-zellij-navigator.wasm" {
                 name "move_focus"
                 payload "up"
                 floating false
@@ -209,7 +223,7 @@ keybinds clear-defaults=true {
         }
         bind "Alt k" { MoveFocus "up"; }
         bind "Ctrl l" {
-            MessagePlugin "file:/home/jhagofsk/.config/zellij/plugins/vim-zellij-navigator.wasm" {
+            MessagePlugin "file:/Users/jhagofsky/.config/zellij/plugins/vim-zellij-navigator.wasm" {
                 name "move_focus_or_tab"
                 payload "right"
                 floating false
@@ -297,11 +311,11 @@ keybinds clear-defaults=true {
         bind "Ctrl b" { Write 2; SwitchToMode "normal"; }
         bind "c" { NewTab; SwitchToMode "normal"; }
         bind "g" {
-            LaunchOrFocusPlugin "file:/home/jhagofsk/.config/zellij/plugins/zellij-sessionizer.wasm" {
+            LaunchOrFocusPlugin "file:/Users/jhagofsky/.config/zellij/plugins/zellij-sessionizer.wasm" {
                 floating true
                 move_to_focused_tab true
                 cwd "/"
-                root_dirs "/home/jhagofsk/projects;/home/jhagofsk/projects/ontologics;/home/jhagofsk/projects/matterhorn"
+                root_dirs "/Users/jhagofsky/projects"
                 session_layout "dev"
             }
             SwitchToMode "normal"
@@ -469,6 +483,7 @@ plugins {
 load_plugins {
 }
  
+
 // Use a simplified UI without special fonts (arrow glyphs)
 // Options:
 //   - true
@@ -489,7 +504,7 @@ load_plugins {
 // Choose the path to the default shell that zellij will use for opening new panes
 // Default: $SHELL
 // 
-// default_shell "fish"
+default_shell "fish"
  
 // Choose the path to override cwd that zellij will use for opening new panes
 // 

@@ -17,7 +17,7 @@ return {
 		cloak_on_leave = false,
 		patterns = {
 			{
-				file_pattern = { ".env*", "*config.json" },
+				file_pattern = { "*.env*", "*config.json" },
 				cloak_pattern = { "(=).+", '(:) *".+"' },
 				-- A function, table or string to generate the replacement.
 				-- The actual replacement will contain the 'cloak_character'

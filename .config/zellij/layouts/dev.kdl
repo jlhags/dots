@@ -1,6 +1,6 @@
 layout {
   pane size=1 borderless=true {
-    plugin location="file:///home/jhagofsk/.config/zellij/plugins/zjstatus.wasm" {
+    plugin location="file:///Users/jhagofsky/.config/zellij/plugins/zjstatus.wasm" {
       color_fg "#616e88" //= Brightest + 10% - "#4C566A" = Brightest - "#434C5E" = Bright
       color_bg "#2A2F41"
       color_black "#414868"
@@ -76,7 +76,6 @@ layout {
       name "base"
     } 
     pane {
-      cwd "../local-env"
       name "local env"
     }
   }

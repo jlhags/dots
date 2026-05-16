@@ -1,13 +1,15 @@
 return {
 	{
 		"nvim-treesitter/nvim-treesitter",
-		-- "nvim-treesitter/nvim-treesitter-textobjects",
 		build = ":TSUpdate",
+		event = { "BufReadPost", "BufNewFile" },
+		cmd = { "TSUpdateSync", "TSUpdate", "TSInstall" },
+		lazy = true,
 		config = function()
 			local config = require("nvim-treesitter.configs")
 			config.setup({
-				ensure_installed = { "typescript", "lua", "go" },
-				auto_install = true,
+				ensure_installed = { "typescript", "lua", "go", "java" },
+				auto_install = false,
 				highlight = { enable = true, disable = { "csv", "tsv" } },
 				indent = { enable = true },
 				textobjects = {
@@ -25,6 +27,6 @@ return {
 	},
 	{
 		"nvim-treesitter/nvim-treesitter-textobjects",
-		init = function() end,
+		event = { "BufReadPost", "BufNewFile" },
 	},
 }

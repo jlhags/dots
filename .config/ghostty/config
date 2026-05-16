@@ -1,0 +1,34 @@
+###################
+# Visuals
+###################
+theme =  tokyonight
+# theme =  Rose Pine
+background = #101219
+# background = #191724
+cursor-color = #F7768E
+shell-integration-features = no-cursor
+font-family = "FiraCode Nerd Font Mono"
+font-size = 12
+macos-titlebar-style = hidden
+custom-shader = ./shaders/cursor_smear.glsl
+window-padding-x = 6
+window-padding-y = 6
+background-opacity = 0.96
+
+###################
+# Key bindings
+###################
+
+# unbind
+keybind = alt+one=unbind
+keybind = alt+two=unbind
+keybind = alt+three=unbind
+keybind = alt+four=unbind
+keybind = global:super+enter=new_window
+####################
+# Misc
+####################
+mouse-hide-while-typing = true
+keybind = alt+t=toggle_window_decorations 
+keybind = global:ctrl+`=toggle_quick_terminal
+command = /opt/homebrew/bin/fish

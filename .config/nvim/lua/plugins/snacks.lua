@@ -14,6 +14,14 @@ return {
 	end,
 	keys = {
 		{
+			"<leader>sd",
+			function()
+				Snacks.dashboard()
+			end,
+			desc = "Dashboard",
+			mode = "n",
+		},
+		{
 			"<leader>fc",
 			function()
 				Snacks.dashboard.pick("files", { cwd = vim.fn.stdpath("config") })
@@ -83,12 +91,26 @@ return {
 			desc = "Goto Implementation",
 		},
 		{
-			"gy",
+			"<leader>gp",
 			function()
-				Snacks.picker.lsp_type_definitions()
+				Snacks.picker.gh_pr()
 			end,
-			desc = "Goto T[y]pe Definition",
+			desc = "GitHub Pull Requests (open)",
 		},
+		{
+			"<leader>gP",
+			function()
+				Snacks.picker.gh_pr({ state = "all" })
+			end,
+			desc = "GitHub Pull Requests (all)",
+		},
+		-- {
+		-- 	"gy",
+		-- 	function()
+		-- 		Snacks.picker.lsp_type_definitions()
+		-- 	end,
+		-- 	desc = "Goto T[y]pe Definition",
+		-- },
 		{
 			"<leader>ss",
 			function()
@@ -103,85 +125,190 @@ return {
 			end,
 			desc = "LSP Workspace Symbols",
 		},
+		-- Migrated from Telescope
+		{
+			"<leader>ff",
+			function()
+				Snacks.picker.files()
+			end,
+			desc = "find files",
+		},
+		{
+			"<leader>fg",
+			function()
+				Snacks.picker.grep()
+			end,
+			desc = "file grep",
+		},
+		{
+			"<leader>fk",
+			function()
+				Snacks.picker.keymaps()
+			end,
+			desc = "file keymaps",
+		},
+		{
+			"<leader>fb",
+			function()
+				Snacks.picker.buffers()
+			end,
+			desc = "find open buffers",
+		},
+		{
+			"<leader>fq",
+			function()
+				Snacks.picker.qflist()
+			end,
+			desc = "find in quickfix",
+		},
+		{
+			"<leader>tc",
+			function()
+				Snacks.picker.colorschemes()
+			end,
+			desc = "choose color scheme",
+		},
+		{
+			"<leader>ft",
+			function()
+				Snacks.picker.todo_comments()
+			end,
+			desc = "find open todos",
+		},
+		{
+			"<leader><leader>",
+			function()
+				Snacks.picker.recent()
+			end,
+			desc = "search recent",
+		},
+		{
+			"<leader>fm",
+			function()
+				Snacks.picker.lsp_symbols({ symbols = { "method", "function" } })
+			end,
+			desc = "find methods in file",
+		},
+		{
+			"<leader>pws",
+			function()
+				Snacks.picker.grep_word()
+			end,
+			desc = "find word in file",
+		},
+		{
+			"<leader>pWs",
+			function()
+				local word = vim.fn.expand("<cWORD>")
+				Snacks.picker.grep({ search = word })
+			end,
+			desc = "find Word in files",
+		},
+		{
+			"<leader>hp",
+			function()
+				local harpoon = require("harpoon")
+				local list = harpoon:list()
+
+				-- Convert harpoon items to picker items
+				local items = {}
+				for idx, item in ipairs(list.items) do
+					table.insert(items, {
+						idx = idx,
+						value = item.value,
+						text = vim.fn.fnamemodify(item.value, ":~:."), -- relative path
+						file = item.value,
+						pos = { 1, 0 }, -- go to line 1
+					})
+				end
+
+				Snacks.picker.pick({
+					items = items,
+					format = function(item, picker)
+						return {
+							{ tostring(item.idx) .. ". ", "Number" },
+							{ item.text, "Normal" },
+						}
+					end,
+					prompt = "󰀱 ",
+					title = "Harpoon Files",
+					confirm = function(picker, item)
+						if item then
+							harpoon:list():select(item.idx)
+						end
+						picker:close()
+					end,
+					win = {
+						input = {
+							keys = {
+								["<c-x>"] = {
+									function(picker)
+										local item = picker:current()
+										if item then
+											harpoon:list():removeAt(item.idx)
+											picker:refresh()
+										end
+									end,
+									mode = { "n", "i" },
+									desc = "Remove from Harpoon",
+								},
+							},
+						},
+					},
+				})
+			end,
+			desc = "Harpoon Picker",
+		},
 	},
 	opts = {
-		bigfile = { enabled = true },
+		bigfile = { enabled = false },
 		dashboard = {
-			enabled = true,
-			preset = {
-				pick = nil,
-				---@type snacks.dashboard.Item[]
-				keys = {
-					{ icon = " ", key = "f", desc = "Find File", action = ":lua Snacks.dashboard.pick('files')" },
-					{ icon = " ", key = "n", desc = "New File", action = ":ene | startinsert" },
-					{
-						icon = " ",
-						key = "g",
-						desc = "Find Text",
-						action = ":lua Snacks.dashboard.pick('live_grep')",
-					},
-					{
-						icon = " ",
-						key = "r",
-						desc = "Recent Files",
-						action = ":lua Snacks.dashboard.pick('oldfiles')",
-					},
-					{
-						icon = " ",
-						key = "c",
-						desc = "Config",
-						action = ":lua Snacks.dashboard.pick('files', {cwd = vim.fn.stdpath('config')})",
-					},
-					{ icon = " ", key = "s", desc = "Restore Session", section = "session" },
-					{
-						icon = "󰒲 ",
-						key = "l",
-						desc = "Lazy",
-						action = ":Lazy",
-						enabled = package.loaded.lazy ~= nil,
-					},
-					{ icon = " ", key = "q", desc = "Quit", action = ":qa" },
-				},
-				header = [[
-                                                                             
-               ████ ██████           █████      ██                     
-              ███████████             █████                             
-              █████████ ███████████████████ ███   ███████████   
-             █████████  ███    █████████████ █████ ██████████████   
-            █████████ ██████████ █████████ █████ █████ ████ █████   
-          ███████████ ███    ███ █████████ █████ █████ ████ █████  
-         ██████  █████████████████████ ████ █████ █████ ████ ██████ 
-      ]],
-			},
 			sections = {
 				{ section = "header" },
+				{ section = "keys", gap = 1, padding = 1 },
+				{ pane = 2, icon = " ", title = "Recent Files", section = "recent_files", indent = 2, padding = 1 },
+				{ pane = 2, icon = " ", title = "Projects", section = "projects", indent = 2, padding = 1 },
 				{
-					section = "keys",
-					indent = 1,
+					pane = 2,
+					icon = " ",
+					title = "Git Status",
+					section = "terminal",
+					enabled = function()
+						return Snacks.git.get_root() ~= nil
+					end,
+					cmd = "git status --short --branch --renames",
+					height = 5,
 					padding = 1,
-				},
-				{
-					section = "recent_files",
-					icon = " ",
-					title = "Recent Project Files",
-					cwd = true,
+					ttl = 5 * 60,
 					indent = 3,
-					padding = 2,
 				},
-				{ section = "recent_files", icon = " ", title = "Recent Files", indent = 3, padding = 2 },
 				{ section = "startup" },
 			},
 		},
 		explorer = { enabled = false },
 		indent = { enabled = true },
 		input = { enabled = false },
-		picker = { enabled = false },
+		picker = {
+			enabled = true,
+			layout = {
+				preset = "telescope", -- floating window with input at bottom
+			},
+			win = {
+				input = {
+					keys = {
+						["<a-d>"] = { "toggle_hidden", mode = { "i", "n" } },
+					},
+				},
+			},
+		},
 		notifier = { enabled = false },
-		quickfile = { enabled = true },
+		quickfile = { enabled = false },
 		scope = { enabled = false },
 		scroll = { enabled = true },
+		terminal = { enabled = true },
 		statuscolumn = { enabled = false },
 		words = { enabled = false },
+		image = { enabled = false },
 		rename = { enabled = true },
 		zen = {
 			enabled = true,
@@ -190,8 +317,8 @@ return {
 				dim = true,
 				git_signs = false,
 				diagnostics = false,
-				line_number = false,
-				relative_number = false,
+				line_number = true,
+				relative_number = true,
 				signcolumn = "no",
 				indent = false,
 			},

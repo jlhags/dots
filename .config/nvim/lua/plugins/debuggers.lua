@@ -1,5 +1,6 @@
 return {
 	"mfussenegger/nvim-dap",
+	lazy = true,
 	dependencies = {
 		"rcarriga/nvim-dap-ui",
 		"leoluz/nvim-dap-go",
@@ -22,51 +23,23 @@ return {
 		dap.listeners.before.event_exited.dapui_config = function()
 			dapui.close()
 		end
-		vim.keymap.set("n", "<F5>", function()
-			dap.continue()
-		end)
-		vim.keymap.set("n", "<F10>", function()
-			dap.step_over()
-		end)
-		vim.keymap.set("n", "<F11>", function()
-			dap.step_into()
-		end)
-		vim.keymap.set("n", "<F12>", function()
-			dap.step_out()
-		end)
-		vim.keymap.set("n", "<Leader>db", function()
-			dap.toggle_breakpoint()
-		end, { desc = "dap toggle breakpoint" })
-		vim.keymap.set("n", "<Leader>dB", function()
-			dap.set_breakpoint()
-		end, { desc = "dap set breakpoint" })
-		vim.keymap.set("n", "<Leader>dlp", function()
-			dap.set_breakpoint(nil, nil, vim.fn.input("Log point message: "))
-		end, { desc = "dap show log point message" })
-		vim.keymap.set("n", "<Leader>dr", function()
-			dap.repl.open()
-		end, { desc = "dap repl open" })
-		vim.keymap.set("n", "<Leader>dl", function()
-			dap.run_last()
-		end, { desc = "dap run last" })
-		vim.keymap.set("n", "<Leader>de", function()
-			require("dapui").eval()
-		end, { desc = "evaluate" })
-		vim.keymap.set({ "n", "v" }, "<Leader>dh", function()
-			require("dap.ui.widgets").hover()
-		end, { desc = "dap hover" })
-		vim.keymap.set({ "n", "v" }, "<Leader>dp", function()
-			require("dap.ui.widgets").preview()
-		end, { desc = "dap preview" })
-		vim.keymap.set("n", "<Leader>df", function()
-			local widgets = require("dap.ui.widgets")
-			widgets.centered_float(widgets.frames)
-		end, { desc = "dap show frames" })
-		vim.keymap.set("n", "<Leader>ds", function()
-			local widgets = require("dap.ui.widgets")
-			widgets.centered_float(widgets.scopes)
-		end, { desc = "dap show scopes" })
 		vim.api.nvim_set_hl(0, "DapBreakpoint", { fg = "#F7768E" })
-		vim.fn.sign_define("DapBreakpoint", { text = "", texthl = "DapBreakpoint", linehl = "", numhl = "" })
+		vim.fn.sign_define("DapBreakpoint", { text = "", texthl = "DapBreakpoint", linehl = "", numhl = "" })
 	end,
+	keys = {
+		{ "<F5>", function() require("dap").continue() end, desc = "dap continue" },
+		{ "<F10>", function() require("dap").step_over() end, desc = "dap step over" },
+		{ "<F11>", function() require("dap").step_into() end, desc = "dap step into" },
+		{ "<F12>", function() require("dap").step_out() end, desc = "dap step out" },
+		{ "<Leader>db", function() require("dap").toggle_breakpoint() end, desc = "dap toggle breakpoint" },
+		{ "<Leader>dB", function() require("dap").set_breakpoint() end, desc = "dap set breakpoint" },
+		{ "<Leader>dlp", function() require("dap").set_breakpoint(nil, nil, vim.fn.input("Log point message: ")) end, desc = "dap show log point message" },
+		{ "<Leader>dr", function() require("dap").repl.open() end, desc = "dap repl open" },
+		{ "<Leader>dl", function() require("dap").run_last() end, desc = "dap run last" },
+		{ "<Leader>de", function() require("dapui").eval() end, desc = "evaluate" },
+		{ "<Leader>dh", function() require("dap.ui.widgets").hover() end, mode = { "n", "v" }, desc = "dap hover" },
+		{ "<Leader>dp", function() require("dap.ui.widgets").preview() end, mode = { "n", "v" }, desc = "dap preview" },
+		{ "<Leader>df", function() local widgets = require("dap.ui.widgets"); widgets.centered_float(widgets.frames) end, desc = "dap show frames" },
+		{ "<Leader>ds", function() local widgets = require("dap.ui.widgets"); widgets.centered_float(widgets.scopes) end, desc = "dap show scopes" },
+	},
 }

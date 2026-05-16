@@ -1,17 +1,23 @@
 return {
 	"nvimtools/none-ls.nvim",
-	lazy = false,
+	event = { "BufReadPre", "BufNewFile" },
 	opts = function()
 		local augroup = vim.api.nvim_create_augroup("LspFormatting", {})
 		local null_ls = require("null-ls")
 		return {
 			debug = true,
 			sources = {
-				null_ls.builtins.formatting.stylua,
-				null_ls.builtins.formatting.prettier,
+				null_ls.builtins.formatting.stylua.with({
+					command = vim.fn.stdpath("data") .. "/mason/bin/stylua",
+				}),
 				null_ls.builtins.formatting.gofmt,
 				null_ls.builtins.formatting.goimports,
 				null_ls.builtins.formatting.black,
+				-- null_ls.builtins.formatting.google_java_format.with({
+				--    command = "google-java-format",
+				--    args = { "--aosp", "-" }, -- "-" means input from stdin
+				--   to_stdin = true,
+				--})
 			},
 			on_attach = function(client, bufnr)
 				if client.supports_method("textDocument/formatting") then
@@ -28,6 +34,5 @@ return {
 				end
 			end,
 		}
-	end,
-	keys = { { "<leader>lf", vim.lsp.buf.format, desc = "format file" } },
+	end
 }

@@ -1,3 +1,16 @@
+vim.deprecate = (function(overriden)
+	return function(_, _, _, xx)
+		if xx == "nvim-lspconfig" then
+			return
+		end
+		return overriden(_, _, _, xx)
+	end
+end)(vim.deprecate)
+
+vim.g.loaded_matchit = 1
+
+vim.g.is_vscode = vim.env.VSCODE_PID ~= nil
+
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not vim.loop.fs_stat(lazypath) then
 	vim.fn.system({
@@ -14,13 +27,36 @@ vim.opt.rtp:prepend(lazypath)
 
 require("vim-options")
 require("keymaps")
-require("user")
+
 require("lazy").setup({
 	spec = {
-		-- import your plugins
 		{ import = "plugins" },
 	},
-	-- checker = { enabled = true },
-	-- disable luarocks if it is not available on system
-	rocks = { enabled = false },
+	defaults = {
+		lazy = true,
+	},
+	performance = {
+		rtp = {
+			disabled_plugins = {
+				"gzip",
+				"matchit",
+				"netrwPlugin",
+				"tarPlugin",
+				"tohtml",
+				"tutor",
+				"zipPlugin",
+			},
+		},
+	},
+	rocks = {
+		hererocks = true,
+		enabled = true,
+	},
+})
+
+vim.api.nvim_create_autocmd("User", {
+	pattern = "VeryLazy",
+	callback = function()
+		require("user")
+	end,
 })

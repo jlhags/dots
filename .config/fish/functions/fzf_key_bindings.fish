@@ -1,0 +1,1 @@
+/home/jhagofsk/.fzf/shell/key-bindings.fish
