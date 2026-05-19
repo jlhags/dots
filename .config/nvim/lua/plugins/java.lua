@@ -1,184 +1,148 @@
 return {
-	{
-		"nvim-java/nvim-java",
-		enabled = false, -- Disable nvim-java in favor of nvim-jdtls
-	},
-	{
-		"mfussenegger/nvim-jdtls",
-		ft = "java",
-		dependencies = {
-			"williamboman/mason.nvim",
-		},
-		config = function()
-			-- Setup jdtls configuration function
-			local function setup_jdtls()
-				local jdtls = require("jdtls")
-				local jdtls_path = vim.fn.stdpath("data") .. "/mason/packages/jdtls"
-				local lombok_jar = vim.fn.stdpath("data") .. "/nvim-java/packages/lombok/1.18.42/lombok-1.18.42.jar"
-				local java_home = "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
+	"mfussenegger/nvim-jdtls",
+	dependencies = { "folke/which-key.nvim" },
+	ft = "java",
+	opts = function()
+		local cmd = { vim.fn.exepath("jdtls") }
+		local lombok_jar = vim.fn.expand("$MASON/share/jdtls/lombok.jar")
+		table.insert(cmd, string.format("--jvm-arg=-javaagent:%s", lombok_jar))
+		return {
+			root_dir = function(path)
+				return vim.fs.root(path, vim.lsp.config.jdtls.root_markers)
+			end,
 
-				-- Verify critical paths exist
-				if vim.fn.isdirectory(jdtls_path) == 0 then
-					vim.notify("JDTLS not found at: " .. jdtls_path, vim.log.levels.ERROR)
-					return
-				end
+			-- How to find the project name for a given root dir.
+			project_name = function(root_dir)
+				return root_dir and vim.fs.basename(root_dir)
+			end,
 
-				-- Find the launcher jar
-				local launcher_jar = vim.fn.glob(jdtls_path .. "/plugins/org.eclipse.equinox.launcher_*.jar")
-				if launcher_jar == "" then
-					vim.notify("JDTLS launcher jar not found in: " .. jdtls_path .. "/plugins/", vim.log.levels.ERROR)
-					return
-				end
+			-- Where are the config and workspace dirs for a project?
+			jdtls_config_dir = function(project_name)
+				return vim.fn.stdpath("cache") .. "/jdtls/" .. project_name .. "/config"
+			end,
+			jdtls_workspace_dir = function(project_name)
+				return vim.fn.stdpath("cache") .. "/jdtls/" .. project_name .. "/workspace"
+			end,
 
-				-- Determine workspace directory based on project root
-				local root_dir = require("jdtls.setup").find_root({ ".git", "mvnw", "gradlew", "pom.xml", "build.gradle" })
-				
-				-- Fallback to current directory if no root found
-				if not root_dir then
-					root_dir = vim.fn.getcwd()
-					vim.notify("No project root found, using: " .. root_dir, vim.log.levels.WARN)
-				end
-
-				local project_name = vim.fn.fnamemodify(root_dir, ":p:h:t")
-				local workspace_dir = vim.fn.stdpath("cache") .. "/jdtls/" .. project_name
-
-				-- Get OS-specific config
-				local os_config = "config_mac_arm"
-				if vim.fn.has("mac") == 1 then
-					if vim.fn.system("uname -m"):match("arm64") then
-						os_config = "config_mac_arm"
-					else
-						os_config = "config_mac"
-					end
-				elseif vim.fn.has("unix") == 1 then
-					os_config = "config_linux"
-				elseif vim.fn.has("win32") == 1 then
-					os_config = "config_win"
-				end
-
-				-- Verify config directory exists
-				local config_path = jdtls_path .. "/" .. os_config
-				if vim.fn.isdirectory(config_path) == 0 then
-					vim.notify("JDTLS config not found: " .. config_path, vim.log.levels.ERROR)
-					return
-				end
-
-				local config = {
-					cmd = {
-						java_home .. "/bin/java",
-						"-Declipse.application=org.eclipse.jdt.ls.core.id1",
-						"-Dosgi.bundles.defaultStartLevel=4",
-						"-Declipse.product=org.eclipse.jdt.ls.core.product",
-						"-Dlog.protocol=true",
-						"-Dlog.level=ALL",
-						"-javaagent:" .. lombok_jar,
-						"-Xms1g",
-						"-Xmx2G",
-						"--add-modules=ALL-SYSTEM",
-						"--add-opens",
-						"java.base/java.util=ALL-UNNAMED",
-						"--add-opens",
-						"java.base/java.lang=ALL-UNNAMED",
-						"-jar",
-						launcher_jar,
+			-- How to run jdtls. This can be overridden to a full java command-line
+			-- if the Python wrapper script doesn't suffice.
+			cmd = cmd,
+			full_cmd = function(opts)
+				local fname = vim.api.nvim_buf_get_name(0)
+				local root_dir = opts.root_dir(fname)
+				local project_name = opts.project_name(root_dir)
+				local cmd = vim.deepcopy(opts.cmd)
+				if project_name then
+					vim.list_extend(cmd, {
 						"-configuration",
-						config_path,
+						opts.jdtls_config_dir(project_name),
 						"-data",
-						workspace_dir,
-					},
-					root_dir = root_dir,
-					capabilities = require("blink.cmp").get_lsp_capabilities(),
-					settings = {
-						java = {
-							eclipse = {
-								downloadSources = true,
-							},
-							configuration = {
-								updateBuildConfiguration = "interactive",
-							},
-							maven = {
-								downloadSources = true,
-							},
-							implementationsCodeLens = {
-								enabled = true,
-							},
-							referencesCodeLens = {
-								enabled = true,
-							},
-							references = {
-								includeDecompiledSources = true,
-							},
-							signatureHelp = { enabled = true },
-							format = {
-								enabled = true,
-							},
-							contentProvider = { preferred = "fernflower" },
-							completion = {
-								favoriteStaticMembers = {
-									"org.hamcrest.MatcherAssert.assertThat",
-									"org.hamcrest.Matchers.*",
-									"org.hamcrest.CoreMatchers.*",
-									"org.junit.jupiter.api.Assertions.*",
-									"java.util.Objects.requireNonNull",
-									"java.util.Objects.requireNonNullElse",
-									"org.mockito.Mockito.*",
-								},
-								importOrder = {
-									"java",
-									"javax",
-									"com",
-									"org",
-								},
-							},
-							sources = {
-								organizeImports = {
-									starThreshold = 9999,
-									staticStarThreshold = 9999,
-								},
-							},
-							codeGeneration = {
-								toString = {
-									template = "${object.className}{${member.name()}=${member.value}, ${otherMembers}}",
-								},
-								useBlocks = true,
-							},
+						opts.jdtls_workspace_dir(project_name),
+					})
+				end
+				return cmd
+			end,
+
+			-- These depend on nvim-dap, but can additionally be disabled by setting false here.
+			dap = { hotcodereplace = "auto", config_overrides = {} },
+			-- Can set this to false to disable main class scan, which is a performance killer for large project
+			dap_main = {},
+			test = true,
+			settings = {
+				java = {
+					inlayHints = {
+						parameterNames = {
+							enabled = "all",
 						},
 					},
-					flags = {
-						allow_incremental_sync = true,
-					},
-					init_options = {
-						bundles = {},
-					},
-					on_attach = function(client, bufnr)
-						-- Optional: Add buffer-local keymaps or settings here
-						vim.notify("JDTLS attached to buffer " .. bufnr, vim.log.levels.INFO)
-					end,
-				}
+				},
+			},
+		}
+	end,
+	config = function(_, opts)
+		-- Find the extra bundles that should be passed on the jdtls command-line
+		-- if nvim-dap is enabled with java debug/test.
+		local bundles = {} ---@type string[]
+		local function attach_jdtls()
+			local fname = vim.api.nvim_buf_get_name(0)
 
-				-- Start jdtls
-				jdtls.start_or_attach(config)
-			end
+			-- Configuration can be augmented and overridden by opts.jdtls
+			local config = extend_or_override({
+				cmd = opts.full_cmd(opts),
+				root_dir = opts.root_dir(fname),
+				init_options = {
+					bundles = bundles,
+				},
+				settings = opts.settings,
+				-- enable CMP capabilities
+				capabilities = require("blink.cmp").get_lsp_capabilities(),
+			}, opts.jdtls)
 
-			-- Create autocmd to setup jdtls for Java files
-			vim.api.nvim_create_autocmd("FileType", {
-				pattern = "java",
-				callback = function()
-					-- Ensure we only setup once per buffer
-					if vim.b.jdtls_setup_done then
-						return
+			-- Existing server will be reused if the root_dir matches.
+			require("jdtls").start_or_attach(config)
+			-- not need to require("jdtls.setup").add_commands(), start automatically adds commands
+		end
+
+		-- Attach the jdtls for each java buffer. HOWEVER, this plugin loads
+		-- depending on filetype, so this autocmd doesn't run for the first file.
+		-- For that, we call directly below.
+		vim.api.nvim_create_autocmd("FileType", {
+			pattern = "java",
+			callback = attach_jdtls,
+		})
+
+		-- Setup keymap and dap after the lsp is fully attached.
+		-- https://github.com/mfussenegger/nvim-jdtls#nvim-dap-configuration
+		-- https://neovim.io/doc/user/lsp.html#LspAttach
+		vim.api.nvim_create_autocmd("LspAttach", {
+			callback = function(args)
+				local client = vim.lsp.get_client_by_id(args.data.client_id)
+				if client and client.name == "jdtls" then
+					local wk = require("which-key")
+					wk.add({
+						{
+							mode = "n",
+							buffer = args.buf,
+							{ "<leader>cx", group = "extract" },
+							{ "<leader>cxv", require("jdtls").extract_variable_all, desc = "Extract Variable" },
+							{ "<leader>cxc", require("jdtls").extract_constant, desc = "Extract Constant" },
+							{ "<leader>cgs", require("jdtls").super_implementation, desc = "Goto Super" },
+							{ "<leader>cgS", require("jdtls.tests").goto_subjects, desc = "Goto Subjects" },
+							{ "<leader>co", require("jdtls").organize_imports, desc = "Organize Imports" },
+						},
+					})
+					wk.add({
+						{
+							mode = "x",
+							buffer = args.buf,
+							{ "<leader>cx", group = "extract" },
+							{
+								"<leader>cxm",
+								[[<ESC><CMD>lua require('jdtls').extract_method(true)<CR>]],
+								desc = "Extract Method",
+							},
+							{
+								"<leader>cxv",
+								[[<ESC><CMD>lua require('jdtls').extract_variable_all(true)<CR>]],
+								desc = "Extract Variable",
+							},
+							{
+								"<leader>cxc",
+								[[<ESC><CMD>lua require('jdtls').extract_constant(true)<CR>]],
+								desc = "Extract Constant",
+							},
+						},
+					})
+
+					-- User can set additional keymaps in opts.on_attach
+					if opts.on_attach then
+						opts.on_attach(args)
 					end
-					vim.b.jdtls_setup_done = true
+				end
+			end,
+		})
 
-					-- Small delay to ensure buffer is fully loaded
-					vim.schedule(function()
-						local ok, err = pcall(setup_jdtls)
-						if not ok then
-							vim.notify("JDTLS setup failed: " .. tostring(err), vim.log.levels.ERROR)
-						end
-					end)
-				end,
-			})
-		end,
-	},
+		-- Avoid race condition by calling attach the first time, since the autocmd won't fire.
+		attach_jdtls()
+	end,
 }
